@@ -1,4 +1,4 @@
-#timestamp Sun Oct 18 17:22:46 EEST 2026
+#timestamp Fri Dec  4 16:19:09 EET 2026
 version: 2.1
 
 parameters:
@@ -24,6 +24,16 @@ commands:
    - run:
       name: Disable smartmet packages coming from FMI repo
       command: sudo yum-config-manager --quiet --disable smartmet-open --disable smartmet-open-beta
+   - run:
+      name: Use dnf --nobest for all installs
+      command: |
+        # The same as --nobest for every dnf/yum command of the job, including the ones run by
+        # ci-build: a dependency that cannot be updated to its newest version (for example
+        # libstdc++ while the mirrors are being updated) no longer fails the install.
+        if [ -f /etc/dnf/dnf.conf ]; then
+          sudo sed -i '/^best=/d' /etc/dnf/dnf.conf
+          echo best=False | sudo tee -a /etc/dnf/dnf.conf
+        fi
    - checkout
    - attach_workspace:
       at: /dist
@@ -66,6 +76,16 @@ commands:
    - run:
       name: Disable smartmet packages coming from FMI repo
       command: sudo yum-config-manager --quiet --disable smartmet-open --disable smartmet-open-beta
+   - run:
+      name: Use dnf --nobest for all installs
+      command: |
+        # The same as --nobest for every dnf/yum command of the job, including the ones run by
+        # ci-build: a dependency that cannot be updated to its newest version (for example
+        # libstdc++ while the mirrors are being updated) no longer fails the install.
+        if [ -f /etc/dnf/dnf.conf ]; then
+          sudo sed -i '/^best=/d' /etc/dnf/dnf.conf
+          echo best=False | sudo tee -a /etc/dnf/dnf.conf
+        fi
    - checkout
    - attach_workspace:
       at: /dist
@@ -148,6 +168,11 @@ jobs:
     steps:
      - build-default:
         module: smartmet-engine-observation
+  build-smartmet-engine-osm:
+    executor: fmi-executor
+    steps:
+     - build-default:
+        module: smartmet-engine-osm
   build-smartmet-engine-querydata:
     executor: fmi-executor
     steps:
@@ -457,6 +482,10 @@ jobs:
     executor: fmi-executor
     steps:
      - test-default
+  test-smartmet-engine-osm:
+    executor: fmi-executor
+    steps:
+     - test-default
   test-smartmet-engine-satellite:
     executor: fmi-executor
     steps:
@@ -703,11 +732,13 @@ workflows:
        requires:
         - preprep
         - test-smartmet-library-imagine
+        - test-smartmet-library-macgyver
         - test-smartmet-library-newbase
         - test-smartmet-utils
     - build-smartmet-engine-authentication:
        requires:
         - preprep
+        - test-smartmet-library-macgyver
         - test-smartmet-library-spine
     - build-smartmet-engine-avi:
        requires:
@@ -755,6 +786,13 @@ workflows:
         - test-smartmet-library-macgyver
         - test-smartmet-library-spine
         - test-smartmet-library-timeseries
+        - test-smartmet-utils
+    - build-smartmet-engine-osm:
+       requires:
+        - preprep
+        - test-smartmet-library-gis
+        - test-smartmet-library-macgyver
+        - test-smartmet-library-spine
         - test-smartmet-utils
     - build-smartmet-engine-querydata:
        requires:
@@ -1072,6 +1110,7 @@ workflows:
         - test-smartmet-engine-gis
         - test-smartmet-engine-grid
         - test-smartmet-engine-observation
+        - test-smartmet-engine-osm
         - build-smartmet-engine-querydata
         - test-smartmet-engine-satellite
         - test-smartmet-library-dynlib
@@ -1112,7 +1151,6 @@ workflows:
         - test-smartmet-library-macgyver
         - test-smartmet-library-newbase
         - build-smartmet-library-smarttools
-        - test-smartmet-timezones
     - build-smartmet-qdtools:
        requires:
         - preprep
@@ -1166,9 +1204,11 @@ workflows:
         - test-smartmet-library-imagine
         - test-smartmet-library-macgyver
         - test-smartmet-library-newbase
+        - test-smartmet-utils
     - test-smartmet-engine-authentication:
        requires:
         - build-smartmet-engine-authentication
+        - test-smartmet-library-macgyver
         - test-smartmet-library-regression
         - test-smartmet-library-spine
         - test-smartmet-server
@@ -1216,6 +1256,7 @@ workflows:
     - test-smartmet-engine-grid:
        requires:
         - build-smartmet-engine-grid
+        - test-smartmet-library-gis
         - test-smartmet-library-grid-content
         - test-smartmet-library-grid-files
         - test-smartmet-library-macgyver
@@ -1230,6 +1271,12 @@ workflows:
         - test-smartmet-library-spine
         - test-smartmet-library-timeseries
         - test-smartmet-server
+    - test-smartmet-engine-osm:
+       requires:
+        - build-smartmet-engine-osm
+        - test-smartmet-library-gis
+        - test-smartmet-library-macgyver
+        - test-smartmet-library-spine
     - test-smartmet-engine-satellite:
        requires:
         - build-smartmet-engine-satellite
@@ -1380,6 +1427,7 @@ workflows:
         - test-smartmet-engine-geonames
         - test-smartmet-engine-grid
         - build-smartmet-engine-querydata
+        - test-smartmet-library-grid-content
         - test-smartmet-library-grid-files
         - test-smartmet-library-macgyver
         - test-smartmet-library-newbase
@@ -1401,6 +1449,7 @@ workflows:
         - test-smartmet-library-spine
         - test-smartmet-library-timeseries
         - test-smartmet-qdtools
+        - test-smartmet-qdtools-test-data
         - test-smartmet-server
         - build-smartmet-swagger-ui
         - test-smartmet-test-db
@@ -1415,6 +1464,7 @@ workflows:
         - test-smartmet-engine-observation
         - build-smartmet-engine-querydata
         - test-smartmet-library-gis
+        - test-smartmet-library-grid-content
         - test-smartmet-library-grid-files
         - test-smartmet-library-locus
         - test-smartmet-library-macgyver
@@ -1460,6 +1510,7 @@ workflows:
         - build-smartmet-plugin-q3
         - test-smartmet-library-macgyver
         - test-smartmet-library-newbase
+        - test-smartmet-library-regression
         - test-smartmet-library-spine
         - test-smartmet-library-trax
         - test-smartmet-server
@@ -1488,6 +1539,7 @@ workflows:
         - test-smartmet-engine-observation
         - build-smartmet-engine-querydata
         - test-smartmet-library-gis
+        - test-smartmet-library-grid-content
         - test-smartmet-library-locus
         - test-smartmet-library-macgyver
         - test-smartmet-library-newbase
@@ -1527,6 +1579,7 @@ workflows:
         - test-smartmet-engine-gis
         - test-smartmet-engine-grid
         - test-smartmet-engine-observation
+        - test-smartmet-engine-osm
         - build-smartmet-engine-querydata
         - test-smartmet-engine-satellite
         - test-smartmet-fonts
@@ -1573,7 +1626,6 @@ workflows:
         - test-smartmet-library-macgyver
         - test-smartmet-library-newbase
         - build-smartmet-library-smarttools
-        - test-smartmet-timezones
     - test-smartmet-qdtools:
        requires:
         - build-smartmet-qdtools
@@ -1613,6 +1665,7 @@ workflows:
         - build-smartmet-engine-gis
         - build-smartmet-engine-grid
         - build-smartmet-engine-observation
+        - build-smartmet-engine-osm
         - build-smartmet-engine-querydata
         - build-smartmet-engine-satellite
         - build-smartmet-engine-sputnik
@@ -1676,6 +1729,7 @@ workflows:
         - test-smartmet-engine-gis
         - test-smartmet-engine-grid
         - test-smartmet-engine-observation
+        - test-smartmet-engine-osm
         - test-smartmet-engine-satellite
         - test-smartmet-fonts
         - test-smartmet-frontier
