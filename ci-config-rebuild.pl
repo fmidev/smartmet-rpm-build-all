@@ -66,7 +66,6 @@ $::test_after_build = 1;
     "smartmet-tools-grid"                   => {},
     "smartmet-swagger-ui"                   => {},
     "smartmet-uplot"                        => {},
-    "smartmet-config-editor"                => {},
     );
 
 # https://raw.githubusercontent.com/fmidev/smartmet-library-grid-files/master/smartmet-library-grid-files.spec
