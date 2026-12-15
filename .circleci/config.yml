@@ -29,7 +29,7 @@ workflows:
   setup:
     when:
       and:
-        - equal [ scheduled_pipeline, << pipeline.trigger_source >> ]
+        - equal [ scheduled_pipeline, << pipeline.trigger.type >> ]
         - equal [ "rhel9-build", << pipeline.schedule.name >> ]
     jobs:
       - setup
