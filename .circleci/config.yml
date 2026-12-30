@@ -1,4 +1,4 @@
-#timestamp Fri Dec  4 16:19:09 EET 2026
+#timestamp Wed Dec 30 18:51:13 EET 2026
 version: 2.1
 
 parameters:
@@ -353,6 +353,11 @@ jobs:
     steps:
      - build-default:
         module: smartmet-plugin-q3
+  build-smartmet-plugin-radon:
+    executor: fmi-executor
+    steps:
+     - build-default:
+        module: smartmet-plugin-radon
   build-smartmet-plugin-textgen:
     executor: fmi-executor
     steps:
@@ -598,6 +603,10 @@ jobs:
     executor: fmi-executor
     steps:
      - test-default
+  test-smartmet-plugin-radon:
+    executor: fmi-executor
+    steps:
+     - test-default
   test-smartmet-plugin-textgen:
     executor: fmi-executor
     steps:
@@ -774,6 +783,7 @@ workflows:
     - build-smartmet-engine-grid:
        requires:
         - preprep
+        - test-smartmet-library-gis
         - test-smartmet-library-grid-content
         - test-smartmet-library-grid-files
         - test-smartmet-library-macgyver
@@ -797,6 +807,7 @@ workflows:
     - build-smartmet-engine-querydata:
        requires:
         - preprep
+        - test-smartmet-library-gis
         - test-smartmet-library-macgyver
         - test-smartmet-library-newbase
         - test-smartmet-library-spine
@@ -804,6 +815,7 @@ workflows:
     - build-smartmet-engine-satellite:
        requires:
         - preprep
+        - test-smartmet-library-gis
         - test-smartmet-library-macgyver
         - test-smartmet-library-spine
         - test-smartmet-utils
@@ -902,6 +914,7 @@ workflows:
         - test-smartmet-library-gis
         - test-smartmet-library-macgyver
         - test-smartmet-library-newbase
+        - test-smartmet-library-regression
         - test-smartmet-utils
     - build-smartmet-library-textgen:
        requires:
@@ -981,6 +994,7 @@ workflows:
         - test-smartmet-engine-geonames
         - test-smartmet-engine-grid
         - build-smartmet-engine-querydata
+        - test-smartmet-library-gis
         - test-smartmet-library-grid-content
         - test-smartmet-library-grid-files
         - test-smartmet-library-macgyver
@@ -1046,6 +1060,14 @@ workflows:
         - test-smartmet-library-macgyver
         - test-smartmet-library-spine
         - test-smartmet-library-trax
+    - build-smartmet-plugin-radon:
+       requires:
+        - preprep
+        - test-smartmet-engine-grid
+        - test-smartmet-library-grid-content
+        - test-smartmet-library-grid-files
+        - test-smartmet-library-macgyver
+        - test-smartmet-library-spine
     - build-smartmet-plugin-textgen:
        requires:
         - preprep
@@ -1167,6 +1189,7 @@ workflows:
     - build-smartmet-server:
        requires:
         - preprep
+        - test-smartmet-library-gis
         - test-smartmet-library-macgyver
         - test-smartmet-library-spine
     - build-smartmet-shapetools:
@@ -1280,6 +1303,7 @@ workflows:
     - test-smartmet-engine-satellite:
        requires:
         - build-smartmet-engine-satellite
+        - test-smartmet-library-gis
         - test-smartmet-library-macgyver
         - test-smartmet-library-regression
         - test-smartmet-library-spine
@@ -1442,6 +1466,7 @@ workflows:
         - test-smartmet-engine-geonames
         - test-smartmet-engine-grid
         - build-smartmet-engine-querydata
+        - test-smartmet-library-gis
         - test-smartmet-library-grid-content
         - test-smartmet-library-grid-files
         - test-smartmet-library-macgyver
@@ -1515,6 +1540,16 @@ workflows:
         - test-smartmet-library-trax
         - test-smartmet-server
         - test-smartmet-utils
+    - test-smartmet-plugin-radon:
+       requires:
+        - build-smartmet-plugin-radon
+        - test-smartmet-engine-grid
+        - test-smartmet-library-grid-content
+        - test-smartmet-library-grid-files
+        - test-smartmet-library-macgyver
+        - test-smartmet-library-spine
+        - test-smartmet-server
+        - test-smartmet-test-db
     - test-smartmet-plugin-textgen:
        requires:
         - build-smartmet-plugin-textgen
@@ -1643,6 +1678,7 @@ workflows:
     - test-smartmet-server:
        requires:
         - build-smartmet-server
+        - test-smartmet-library-gis
         - test-smartmet-library-macgyver
         - test-smartmet-library-spine
         - test-smartmet-utils
@@ -1702,6 +1738,7 @@ workflows:
         - build-smartmet-plugin-grid-gui
         - build-smartmet-plugin-meta
         - build-smartmet-plugin-q3
+        - build-smartmet-plugin-radon
         - build-smartmet-plugin-textgen
         - build-smartmet-plugin-timeseries
         - build-smartmet-plugin-trajectory
@@ -1758,6 +1795,7 @@ workflows:
         - test-smartmet-plugin-frontend
         - test-smartmet-plugin-meta
         - test-smartmet-plugin-q3
+        - test-smartmet-plugin-radon
         - test-smartmet-plugin-textgen
         - test-smartmet-plugin-timeseries
         - test-smartmet-plugin-wfs

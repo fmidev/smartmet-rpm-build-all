@@ -39,6 +39,7 @@ $::default_branch = "master";
     "smartmet-plugin-wfs"                   => {},
     "smartmet-plugin-wms"                   => {},
     "smartmet-plugin-q3"                    => {},
+    "smartmet-plugin-radon"                 => {},
     "smartmet-qdcontour"                    => {},
     "smartmet-qdcontour2"                   => {},
     "smartmet-qdtools"                      => {},
